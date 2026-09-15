@@ -22,6 +22,13 @@
       "when": 1789498567412,
       "tag": "0002_jittery_hitman",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1789504824057,
+      "tag": "0003_zippy_quasar",
+      "breakpoints": true
     }
   ]
 }
