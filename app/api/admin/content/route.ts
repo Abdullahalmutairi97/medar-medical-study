@@ -13,12 +13,12 @@ export async function POST(request: Request) {
   const identity = await getIdentity(); if (!identity) return Response.json({ error: "Sign in required" }, { status: 401 });
   try {
     const { db, user } = await ensureCurrentUser(identity); requireAdmin(user);
-    const form = await request.formData(); const kind = String(form.get("kind") || "class"); const title = String(form.get("title") || "").trim(); const description = String(form.get("description") || "").trim(); const externalUrl = String(form.get("externalUrl") || "").trim() || null; const dueAt = String(form.get("dueAt") || "").trim() || null; const file = form.get("file");
+    const form = await request.formData(); const kind = String(form.get("kind") || "class"); const title = String(form.get("title") || "").trim(); const description = String(form.get("description") || "").trim(); const externalUrl = String(form.get("externalUrl") || "").trim() || null; const dueAt = String(form.get("dueAt") || "").trim() || null; const quizJson = kind === "quiz" ? String(form.get("quizJson") || "").trim() || null : null; const file = form.get("file");
     if (!title || !["class","video","audio","homework","quiz"].includes(kind)) return Response.json({ error: "Title and content type are required" }, { status: 400 });
     let fileKey: string | null = null;
     const bucket = (env as unknown as { BUCKET?: R2Bucket }).BUCKET;
     if (file instanceof File && file.size > 0) { if (!bucket) return Response.json({ error: "File storage is unavailable" }, { status: 503 }); fileKey = `content/${crypto.randomUUID()}-${file.name.replace(/[^a-z0-9._-]/gi, "_")}`; await bucket.put(fileKey, file.stream(), { httpMetadata: { contentType: file.type || "application/octet-stream" } }); }
-    const [saved] = await db.insert(content).values({ kind, title, description, externalUrl, fileKey, dueAt, createdBy: user.id, published: true }).returning();
+    const [saved] = await db.insert(content).values({ kind, title, description, externalUrl, fileKey, quizJson, dueAt, createdBy: user.id, published: true }).returning();
     return Response.json({ content: saved }, { status: 201 });
   } catch (error) { return Response.json({ error: error instanceof Response ? "Admin access required" : error instanceof Error ? error.message : "Could not save content" }, { status: error instanceof Response ? 403 : 500 }); }
 }

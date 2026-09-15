@@ -15,6 +15,13 @@
       "when": 1789489969661,
       "tag": "0001_perpetual_living_tribunal",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1789498567412,
+      "tag": "0002_jittery_hitman",
+      "breakpoints": true
     }
   ]
 }

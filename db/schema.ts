@@ -26,6 +26,7 @@ export const content = sqliteTable("content", {
   description: text("description").notNull().default(""),
   externalUrl: text("external_url"),
   fileKey: text("file_key"),
+  quizJson: text("quiz_json"),
   dueAt: text("due_at"),
   published: integer("published", { mode: "boolean" }).notNull().default(true),
   createdBy: integer("created_by"),

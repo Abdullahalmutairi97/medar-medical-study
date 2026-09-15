@@ -1,0 +1,1 @@
+ALTER TABLE `content` ADD `quiz_json` text;
