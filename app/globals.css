@@ -143,3 +143,17 @@
 .footer{padding-top:22px}
 @media(max-width:1000px){.lecture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.topbar{padding:0 18px}.content{padding:22px 18px 0}.continue-card{min-height:205px}.lecture-grid{grid-template-columns:1fr}.brand{padding-right:18px!important;padding-left:18px!important}}
+
+/* Mind-map graphs restored as a lightweight local review tool. */
+.graphs-status{display:flex;align-items:center;gap:7px;color:#4c8363;background:#eaf5ed;border:1px solid #d8e9dc;border-radius:7px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.graphs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.graph-card{border:1px solid #e0e9e2;background:#fff;border-radius:10px;padding:20px;min-height:260px;display:flex;flex-direction:column;align-items:flex-start}
+.graph-card-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:11px;background:#edf5ef;color:#64917a;margin-bottom:14px}
+.graph-card-label{color:#8da093;font-size:11px}
+.graph-card h2{color:#355645;font-size:18px;margin:7px 0 5px}
+.graph-card p{color:#899a90;font-size:12px;line-height:1.8;min-height:43px}
+.graph-preview{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;margin:18px 0 20px;padding:9px 8px;border:1px solid #edf2ed;border-radius:7px;background:#fafcf9;color:#66816e;font-size:10px}
+.graph-preview span{white-space:nowrap}.graph-preview i{height:1px;flex:1;background:#cbdccd;min-width:8px}
+.graph-card .secondary{margin-top:auto;font-size:12px;padding:8px 12px;min-height:35px}
+@media(max-width:1000px){.graphs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.graphs-grid{grid-template-columns:1fr}.graphs-status{font-size:10px}.graph-card{min-height:0}}
