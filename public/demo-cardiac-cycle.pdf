@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 894 >>
+stream
+q
+0.09 0.31 0.25 rg
+45 650 522 92 re f
+1 1 1 rg
+BT /F1 28 Tf 72 692 Td (MEDAR FREE TEST SLIDE) Tj ET
+0.09 0.31 0.25 rg
+BT /F1 22 Tf 72 590 Td (The Cardiac Cycle) Tj ET
+0.35 0.42 0.36 rg
+BT /F1 14 Tf 72 550 Td (A one-page sample for testing the slide viewer and study assistant.) Tj ET
+0.91 0.95 0.90 rg
+72 420 468 90 re f
+0.23 0.38 0.28 rg
+BT /F1 18 Tf 92 470 Td (Key idea) Tj ET
+0.35 0.42 0.36 rg
+BT /F1 14 Tf 92 438 Td (Cardiac output = heart rate x stroke volume) Tj ET
+0.96 0.94 0.86 rg
+72 300 468 90 re f
+0.23 0.38 0.28 rg
+BT /F1 18 Tf 92 350 Td (Systole and diastole) Tj ET
+0.35 0.42 0.36 rg
+BT /F1 14 Tf 92 318 Td (Systole contracts. Diastole relaxes and fills the heart.) Tj ET
+0.55 0.62 0.55 rg
+BT /F1 11 Tf 72 205 Td (Try asking: What is systole? How is cardiac output calculated?) Tj ET
+0.50 0.56 0.50 rg
+BT /F1 10 Tf 72 90 Td (Educational sample - Medar medical study space) Tj ET
+Q
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1256
+%%EOF

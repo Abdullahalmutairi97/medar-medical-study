@@ -146,6 +146,8 @@
 
 /* Mind-map graphs restored as a lightweight local review tool. */
 .graphs-status{display:flex;align-items:center;gap:7px;color:#4c8363;background:#eaf5ed;border:1px solid #d8e9dc;border-radius:7px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.content-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.content-actions .content-action{margin-top:0}
+.chat-dialog{max-width:560px!important;background:#fff!important;padding:28px!important}.chat-messages{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;padding:4px 1px 12px}.chat-message{max-width:88%;padding:10px 12px;border-radius:9px;font-size:13px;line-height:1.8}.chat-message span{display:block;font-size:10px;margin-bottom:2px;color:#799080}.chat-message p{white-space:pre-wrap}.chat-message.assistant{align-self:flex-start;background:#eef6ef;color:#456b52;border-top-right-radius:3px}.chat-message.user{align-self:flex-end;background:#176650;color:#fff;border-top-left-radius:3px}.chat-message.user span{color:#cde4d4}.chat-dialog .chat-form{margin-top:4px}.chat-dialog .local-caption{margin-bottom:0}
 .graphs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
 .graph-card{border:1px solid #e0e9e2;background:#fff;border-radius:10px;padding:20px;min-height:260px;display:flex;flex-direction:column;align-items:flex-start}
 .graph-card-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:11px;background:#edf5ef;color:#64917a;margin-bottom:14px}
