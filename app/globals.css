@@ -104,3 +104,29 @@
 @media(max-width:767px){.mobile-menu{display:inline-flex}.topbar{height:63px;padding:0 20px}.content{padding:26px 20px 0}.page-heading{gap:12px;flex-wrap:wrap;margin-bottom:23px}.page-heading h1{font-size:25px}.page-heading p{font-size:12px!important}.page-heading>.primary{min-height:36px;margin-top:5px;font-size:12px!important}.overview-grid{gap:15px}.continue-card{padding:22px;min-height:230px}.continue-card h2{font-size:20px}.continue-label{margin-bottom:17px}.continue-bottom{margin-top:22px}.study-ring{width:113px;height:113px}.stat{padding:17px 15px}.stat span{font-size:12px!important}.stats-grid{gap:12px;margin:17px 0 27px}.library-controls{gap:12px}.library-controls>[data-slot=tabs]{max-width:100%;overflow:auto}.subject-tabs{width:max-content!important}.search-box{width:100%;max-width:none}.lecture-grid{gap:15px}.lecture-title{font-size:16px}.lecture-body p{font-size:12px}.lecture-bottom,.lecture-bottom button{font-size:12px}.lecture-cover{height:146px}.lecture-body{padding:16px 14px 0}.top-actions{gap:10px}.bottom-grid{margin-top:24px}.footer>span:last-child{display:none}.study-layout{grid-template-columns:1fr}.workspace-dialog{width:calc(100vw - 16px)!important;max-width:100%!important;max-height:95dvh;padding:17px 12px!important}.workspace-header{align-items:flex-start;flex-direction:column;padding:10px 16px 0 4px}.workspace-header [data-slot=dialog-title]{font-size:18px}.slide-document{padding:32px 23px}.slide-document h2{font-size:26px}.slide-toolbar button{font-size:12px!important}.slide-toolbar>span{font-size:12px}.study-side{padding:18px}.tools-grid{grid-template-columns:1fr}.map-dialog{padding:27px 16px!important}.map-canvas{height:390px}.privacy-label{font-size:10px}.note-card .section-heading{align-items:flex-start}.note-card .course-tag{max-width:65%}}
 @media(max-width:480px){.page-heading h1{font-size:23px}.content{padding:23px 15px 0}.continue-card{padding:21px 18px}.continue-card h2{font-size:18px}.continue-card p{font-size:10px}.ring-wrap{display:none}.continue-bottom{justify-content:space-between}.continue-bottom>span{font-size:11px}.stats-grid{gap:10px}.stat{padding:14px 10px;gap:9px}.stat span{font-size:11px!important}.stat small{font-size:9px}.stat-icon{width:30px;height:30px}.lecture-grid{grid-template-columns:1fr}.lecture-grid>.lecture-card:nth-child(3):last-child{display:block}.lecture-cover{height:155px}.lecture-title{font-size:18px}.lecture-body{padding:20px 20px 0}.lecture-body p{font-size:13px}.lecture-meta{font-size:12px}.cover-subject{font-size:13px}.lecture-bottom{padding:15px 0}.note-empty{gap:9px}.note-empty p{font-size:10px}.note-empty b{font-size:12px!important}.note-icon{width:34px;height:38px}.demo-pill{font-size:10px}.breadcrumb{font-size:11px;gap:7px}.footer{font-size:10px}.slide-toolbar>div{gap:8px}.quiz-dialog{padding:28px 20px!important}.upload-dialog{padding:28px 22px!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Calm study mode: reduce dashboard chrome and keep the library in focus. */
+.med-sidebar{--sidebar-width:200px!important}
+.brand{height:84px;padding:20px 22px!important}
+.brand-icon{width:36px;height:36px;border-radius:10px}.brand-icon svg{width:22px;height:22px}
+.brand strong{font-size:25px}.brand small{display:none}
+.cohort,.subject-nav-title,.subject-nav-title + .nav-menu,.private-box{display:none}
+.nav-label{margin:18px 0 8px;padding:0 22px;font-size:11px}
+.nav-menu{padding:0 12px!important;gap:3px!important}
+.nav-button{height:40px!important;font-size:13px!important}
+.side-footer{padding:14px!important}
+.topbar{height:64px;padding:0 30px}
+.content{padding:28px 30px 0;max-width:1260px}
+.overview-grid{grid-template-columns:1fr}
+.thought-card,.stats-grid{display:none}
+.continue-card{min-height:190px;padding:23px 25px}
+.continue-bottom{margin-top:22px}
+.bottom-grid{grid-template-columns:1fr;margin-top:25px}
+.group-card{display:none}
+.library-section{margin-top:8px}
+.lecture-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lecture-cover{height:130px}.lecture-body{padding:14px 16px 0}
+.lecture-body p{min-height:0}.lecture-meta{margin:10px 0 12px}
+.footer{padding-top:22px}
+@media(max-width:1000px){.lecture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.topbar{padding:0 18px}.content{padding:22px 18px 0}.continue-card{min-height:205px}.lecture-grid{grid-template-columns:1fr}.brand{padding-right:18px!important;padding-left:18px!important}}
