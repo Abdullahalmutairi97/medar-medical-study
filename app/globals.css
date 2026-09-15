@@ -115,7 +115,7 @@
 /* The open atlas switches to its desktop panel layout above 760px. Give it
    more internal room at tablet widths, then scale that canvas back into the
    card so the hint and details panel never collide. */
-@media(min-width:768px) and (max-width:920px){.anatomy-frame{width:111.2%;height:111.2%;transform:scale(.9);transform-origin:top left}}
+@media(min-width:768px) and (max-width:1200px){.anatomy-frame{width:111.2%;height:111.2%;transform:scale(.9);transform-origin:top left}}
 @media(max-width:767px){.anatomy-status{font-size:10px}.anatomy-toolbar{align-items:flex-start;flex-direction:column;padding:15px}.anatomy-toolbar .secondary{width:100%}.anatomy-frame-wrap{height:760px;min-height:760px}.anatomy-note{padding:11px 13px}.anatomy-note p{font-size:10px}}
 
 /* Calm study mode: reduce dashboard chrome and keep the library in focus. */
