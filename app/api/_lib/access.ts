@@ -8,6 +8,7 @@ export type Access = {
   recordings: boolean;
   homeworks: boolean;
   quizzes: boolean;
+  anatomy: boolean;
 };
 
 export type Identity = {
@@ -21,6 +22,7 @@ const defaultAccess: Access = {
   recordings: false,
   homeworks: false,
   quizzes: false,
+  anatomy: false,
 };
 
 export async function getIdentity(): Promise<Identity | null> {
@@ -56,7 +58,7 @@ export async function ensureCurrentUser(identity: Identity) {
       displayName: identity.displayName,
       role: isFirstUser ? "admin" : "student",
       status: isFirstUser ? "active" : "pending",
-      accessJson: JSON.stringify(isFirstUser ? { classes: true, recordings: true, homeworks: true, quizzes: true } : defaultAccess),
+      accessJson: JSON.stringify(isFirstUser ? { classes: true, recordings: true, homeworks: true, quizzes: true, anatomy: true } : defaultAccess),
     }).returning();
   }
   return { db, user };
@@ -70,6 +72,7 @@ export function parseAccess(value: string | null | undefined): Access {
       recordings: Boolean(parsed.recordings),
       homeworks: Boolean(parsed.homeworks),
       quizzes: Boolean(parsed.quizzes),
+      anatomy: Boolean(parsed.anatomy),
     };
   } catch {
     return defaultAccess;

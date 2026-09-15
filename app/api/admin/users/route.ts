@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const payload = await request.json() as { email?: string; displayName?: string; role?: string; status?: string; access?: Record<string, boolean> };
     const email = payload.email?.trim().toLowerCase();
     if (!email || !email.includes("@")) return Response.json({ error: "Email is required" }, { status: 400 });
-    const accessJson = JSON.stringify({ classes: Boolean(payload.access?.classes), recordings: Boolean(payload.access?.recordings), homeworks: Boolean(payload.access?.homeworks), quizzes: Boolean(payload.access?.quizzes) });
+    const accessJson = JSON.stringify({ classes: Boolean(payload.access?.classes), recordings: Boolean(payload.access?.recordings), homeworks: Boolean(payload.access?.homeworks), quizzes: Boolean(payload.access?.quizzes), anatomy: Boolean(payload.access?.anatomy) });
     const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     const [saved] = existing
       ? await db.update(users).set({ displayName: payload.displayName?.trim() || email, role: payload.role === "admin" ? "admin" : "student", status: payload.status === "active" ? "active" : "pending", accessJson }).where(eq(users.id, existing.id)).returning()

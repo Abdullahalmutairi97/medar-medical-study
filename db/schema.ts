@@ -10,7 +10,7 @@ export const users = sqliteTable(
     displayName: text("display_name").notNull().default("طالب الطب"),
     role: text("role").notNull().default("student"),
     status: text("status").notNull().default("pending"),
-    accessJson: text("access_json").notNull().default('{"classes":false,"recordings":false,"homeworks":false,"quizzes":false}'),
+    accessJson: text("access_json").notNull().default('{"classes":false,"recordings":false,"homeworks":false,"quizzes":false,"anatomy":false}'),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => ({

@@ -13,7 +13,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       displayName: payload.displayName?.trim(),
       role: payload.role === "admin" ? "admin" : "student",
       status: payload.status === "active" ? "active" : "pending",
-      accessJson: JSON.stringify({ classes: Boolean(payload.access?.classes), recordings: Boolean(payload.access?.recordings), homeworks: Boolean(payload.access?.homeworks), quizzes: Boolean(payload.access?.quizzes) }),
+      accessJson: JSON.stringify({ classes: Boolean(payload.access?.classes), recordings: Boolean(payload.access?.recordings), homeworks: Boolean(payload.access?.homeworks), quizzes: Boolean(payload.access?.quizzes), anatomy: Boolean(payload.access?.anatomy) }),
     }).where(eq(users.id, Number(id))).returning();
     if (!saved) return Response.json({ error: "User not found" }, { status: 404 });
     return Response.json({ ok: true });
