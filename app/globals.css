@@ -171,7 +171,7 @@
 @media(max-width:767px){.chat-quiz-button{padding:5px 7px;font-size:10px}.ai-sidebar-header{gap:6px}}
 
 /* The slide workspace is a full-page study surface rather than a small preview. */
-.workspace-dialog{inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;translate:none!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;padding:24px 32px!important;overflow:auto!important;background:#f7f9f6!important}
+.workspace-dialog{inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;--tw-translate-x:0!important;--tw-translate-y:0!important;--tw-translate-z:0!important;translate:0 0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;padding:24px 32px!important;overflow:auto!important;background:#f7f9f6!important}
 .workspace-dialog .pdf-workspace{min-height:calc(100dvh - 168px)}
 .workspace-dialog .pdf-workspace-frame,.workspace-dialog .pdf-image-frame{height:calc(100dvh - 235px);min-height:460px}
 @media(max-width:900px){.workspace-dialog{padding:21px 20px!important}.workspace-dialog .pdf-workspace{min-height:0}.workspace-dialog .pdf-workspace-frame,.workspace-dialog .pdf-image-frame{height:calc(100dvh - 270px);min-height:390px}}
