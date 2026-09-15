@@ -1,0 +1,98 @@
+import { eq, sql } from "drizzle-orm";
+import { headers } from "next/headers";
+import { getDb } from "../../../db";
+import { users } from "../../../db/schema";
+
+export type Access = {
+  classes: boolean;
+  recordings: boolean;
+  homeworks: boolean;
+  quizzes: boolean;
+};
+
+export type Identity = {
+  authUserId: string;
+  email: string;
+  displayName: string;
+};
+
+const defaultAccess: Access = {
+  classes: false,
+  recordings: false,
+  homeworks: false,
+  quizzes: false,
+};
+
+export async function getIdentity(): Promise<Identity | null> {
+  const requestHeaders = await headers();
+  const authUserId = requestHeaders.get("oai-authenticated-user-id");
+  const email = requestHeaders.get("oai-authenticated-user-email");
+  if (!authUserId || !email) return null;
+
+  const encodedName = requestHeaders.get("oai-authenticated-user-full-name");
+  const displayName = encodedName && requestHeaders.get("oai-authenticated-user-full-name-encoding") === "percent-encoded-utf-8"
+    ? safeDecode(encodedName) || email
+    : email;
+
+  return { authUserId, email: email.toLowerCase(), displayName };
+}
+
+export async function ensureCurrentUser(identity: Identity) {
+  const db = getDb();
+  let [user] = await db.select().from(users).where(eq(users.authUserId, identity.authUserId)).limit(1);
+  if (!user) {
+    [user] = await db.select().from(users).where(eq(users.email, identity.email)).limit(1);
+    if (user) {
+      [user] = await db.update(users).set({ authUserId: identity.authUserId, displayName: identity.displayName }).where(eq(users.id, user.id)).returning();
+    }
+  }
+
+  if (!user) {
+    const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(users);
+    const isFirstUser = Number(count) === 0;
+    [user] = await db.insert(users).values({
+      authUserId: identity.authUserId,
+      email: identity.email,
+      displayName: identity.displayName,
+      role: isFirstUser ? "admin" : "student",
+      status: isFirstUser ? "active" : "pending",
+      accessJson: JSON.stringify(isFirstUser ? { classes: true, recordings: true, homeworks: true, quizzes: true } : defaultAccess),
+    }).returning();
+  }
+  return { db, user };
+}
+
+export function parseAccess(value: string | null | undefined): Access {
+  try {
+    const parsed = JSON.parse(value || "{}");
+    return {
+      classes: Boolean(parsed.classes),
+      recordings: Boolean(parsed.recordings),
+      homeworks: Boolean(parsed.homeworks),
+      quizzes: Boolean(parsed.quizzes),
+    };
+  } catch {
+    return defaultAccess;
+  }
+}
+
+export function canRead(user: typeof users.$inferSelect, kind: string) {
+  if (user.role === "admin") return true;
+  if (user.status !== "active") return false;
+  const access = parseAccess(user.accessJson);
+  if (kind === "class") return access.classes;
+  if (kind === "video" || kind === "audio") return access.recordings;
+  if (kind === "homework") return access.homeworks;
+  if (kind === "quiz") return access.quizzes;
+  return false;
+}
+
+export function requireAdmin(user: typeof users.$inferSelect) {
+  if (user.role !== "admin" || user.status !== "active") {
+    throw new Response(JSON.stringify({ error: "Admin access required" }), { status: 403 });
+  }
+}
+
+function safeDecode(value: string) {
+  try { return decodeURIComponent(value); } catch { return ""; }
+}
