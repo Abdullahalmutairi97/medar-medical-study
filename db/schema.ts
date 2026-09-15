@@ -7,6 +7,8 @@ export const users = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     authUserId: text("auth_user_id"),
     email: text("email").notNull(),
+    passwordHash: text("password_hash"),
+    passwordSalt: text("password_salt"),
     displayName: text("display_name").notNull().default("طالب الطب"),
     role: text("role").notNull().default("student"),
     status: text("status").notNull().default("pending"),
@@ -48,5 +50,19 @@ export const notes = sqliteTable(
   },
   (table) => ({
     createdAtIdx: index("notes_created_at_idx").on(table.createdAt),
+  })
+);
+
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    token: text("token").primaryKey(),
+    userId: integer("user_id").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => ({
+    userIdx: index("sessions_user_id_idx").on(table.userId),
+    expiresIdx: index("sessions_expires_at_idx").on(table.expiresAt),
   })
 );

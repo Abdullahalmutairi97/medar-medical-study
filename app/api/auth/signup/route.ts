@@ -1,0 +1,55 @@
+import { eq, sql } from "drizzle-orm";
+import { getDb } from "../../../../db";
+import { users } from "../../../../db/schema";
+import { createSession, hashPassword, publicUser, sessionCookie } from "../../_lib/auth";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const fullAccess = { classes: true, recordings: true, homeworks: true, quizzes: true, anatomy: true };
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json() as { email?: string; password?: string; displayName?: string };
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const displayName = String(body.displayName || "").trim();
+    if (!emailPattern.test(email)) return Response.json({ error: "أدخل بريداً إلكترونياً صحيحاً." }, { status: 400 });
+    if (password.length < 8) return Response.json({ error: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." }, { status: 400 });
+    if (displayName.length < 2 || displayName.length > 80) return Response.json({ error: "أدخل اسمك (حرفان على الأقل)." }, { status: 400 });
+
+    const db = getDb();
+    let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (user?.passwordHash) return Response.json({ error: "هذا الحساب موجود بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد." }, { status: 409 });
+    const passwordData = await hashPassword(password);
+
+    if (user) {
+      [user] = await db.update(users).set({
+        passwordHash: passwordData.hash,
+        passwordSalt: passwordData.salt,
+        authUserId: user.authUserId || `local:${crypto.randomUUID()}`,
+        displayName,
+      }).where(eq(users.id, user.id)).returning();
+    } else {
+      const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(users);
+      const isFirstUser = Number(count) === 0;
+      [user] = await db.insert(users).values({
+        authUserId: `local:${crypto.randomUUID()}`,
+        email,
+        displayName,
+        passwordHash: passwordData.hash,
+        passwordSalt: passwordData.salt,
+        role: isFirstUser ? "admin" : "student",
+        status: isFirstUser ? "active" : "pending",
+        accessJson: JSON.stringify(isFirstUser ? fullAccess : { classes: false, recordings: false, homeworks: false, quizzes: false, anatomy: false }),
+      }).returning();
+    }
+
+    const token = await createSession(user.id);
+    const response = Response.json({ user: publicUser(user) });
+    response.headers.set("Set-Cookie", sessionCookie(token));
+    return response;
+  } catch (error) {
+    console.error("signup failed", error);
+    return Response.json({ error: "تعذر إنشاء الحساب الآن. حاول مرة أخرى." }, { status: 500 });
+  }
+}
+

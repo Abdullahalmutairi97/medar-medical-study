@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getDb } from "../../../db";
-import { users } from "../../../db/schema";
+import { sessions, users } from "../../../db/schema";
+import { readCookie, SESSION_COOKIE } from "./auth";
 
 export type Access = {
   classes: boolean;
@@ -27,6 +28,21 @@ const defaultAccess: Access = {
 
 export async function getIdentity(): Promise<Identity | null> {
   const requestHeaders = await headers();
+  const localToken = readCookie(requestHeaders.get("cookie"), SESSION_COOKIE);
+  if (localToken) {
+    const db = getDb();
+    const [session] = await db.select().from(sessions).where(eq(sessions.token, localToken)).limit(1);
+    if (session && session.expiresAt > Date.now()) {
+      const [user] = await db.select().from(users).where(eq(users.id, session.userId)).limit(1);
+      if (user) {
+        return {
+          authUserId: user.authUserId || `local:${user.id}`,
+          email: user.email.toLowerCase(),
+          displayName: user.displayName,
+        };
+      }
+    }
+  }
   const authUserId = requestHeaders.get("oai-authenticated-user-id");
   const email = requestHeaders.get("oai-authenticated-user-email");
   if (!authUserId || !email) return null;
