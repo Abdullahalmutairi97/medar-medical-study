@@ -53,19 +53,9 @@ export async function getIdentity(): Promise<Identity | null> {
       }
     }
   }
-  const authUserId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  if (!authUserId || !email) return null;
-
-  const encodedName = requestHeaders.get("oai-authenticated-user-full-name");
-  const displayName =
-    encodedName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? safeDecode(encodedName) || email
-      : email;
-
-  return { authUserId, email: email.toLowerCase(), displayName };
+  // The workspace uses its own student-ID accounts. Do not fall back to
+  // platform-provided identity headers when no local session exists.
+  return null;
 }
 
 export async function ensureCurrentUser(identity: Identity) {
@@ -167,13 +157,5 @@ export function requireAdmin(user: typeof users.$inferSelect) {
     throw new Response(JSON.stringify({ error: "Admin access required" }), {
       status: 403,
     });
-  }
-}
-
-function safeDecode(value: string) {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return "";
   }
 }

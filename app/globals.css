@@ -1363,13 +1363,6 @@ blockquote {
   cursor: pointer;
   padding: 0;
 }
-.auth-chatgpt-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  font-size: 11px;
-}
 @media (max-width: 1000px) {
   .quick-grid {
     grid-template-columns: repeat(2, 1fr);

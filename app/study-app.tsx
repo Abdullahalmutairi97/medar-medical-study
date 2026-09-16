@@ -1759,12 +1759,6 @@ export function createStudyApp(language: "en" | "ar") {
                 : t("Sign in", "سجّل الدخول")}
             </button>
           </p>
-          <a
-            className="secondary full auth-chatgpt-link"
-            href={`/signin-with-chatgpt?return_to=${encodeURIComponent("/?lang=" + language)}`}
-          >
-            {t("Continue with ChatGPT", "الدخول بحساب ChatGPT")}
-          </a>
         </div>
       </main>
     );
