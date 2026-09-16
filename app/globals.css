@@ -1712,6 +1712,20 @@ blockquote {
   background: #fff;
   color: #799184;
 }
+.chat-reset-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dce8df;
+  border-radius: 6px;
+  background: #f7fbf8;
+  color: #4d8967;
+}
+.chat-reset-button:hover,
+.ai-close-button:hover {
+  background: #edf6ef;
+}
 .ai-sidebar .chat-messages {
   flex: 1;
   min-height: 160px;

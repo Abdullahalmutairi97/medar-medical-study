@@ -780,9 +780,7 @@ export function createStudyApp(language: "en" | "ar") {
       setQuizChoice(null);
       setQuizScore(0);
     }
-    function openChat(item: ContentItem) {
-      setWorkspaceItem(item);
-      setChatSidebarOpen(true);
+    function resetChat() {
       setChatQuiz(null);
       setChatQuizStep(0);
       setChatQuizChoice(null);
@@ -799,6 +797,11 @@ export function createStudyApp(language: "en" | "ar") {
           ),
         },
       ]);
+    }
+    function openChat(item: ContentItem) {
+      setWorkspaceItem(item);
+      setChatSidebarOpen(true);
+      resetChat();
     }
     function startChatQuiz(item: ContentItem) {
       const nextQuiz = parseQuiz(item);
@@ -1344,6 +1347,15 @@ export function createStudyApp(language: "en" | "ar") {
                           ? t("Retry quiz", "إعادة الاختبار")
                           : t("Quiz me", "اختبرني")}
                         <Brain size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="chat-reset-button"
+                        aria-label={t("Start a new chat", "بدء محادثة جديدة")}
+                        title={t("Start a new chat", "بدء محادثة جديدة")}
+                        onClick={resetChat}
+                      >
+                        <Plus size={15} />
                       </button>
                       <button
                         type="button"
