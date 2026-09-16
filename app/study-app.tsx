@@ -582,7 +582,12 @@ export function createStudyApp(language: "en" | "ar") {
           }),
         });
         if (!response.ok) {
-          toast.error(t("Could not add user", "تعذر إضافة المستخدم"));
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          toast.error(
+            payload?.error || t("Could not add user", "تعذر إضافة المستخدم"),
+          );
           return;
         }
         const payload = (await response.json()) as { user: AdminUser };
@@ -629,16 +634,25 @@ export function createStudyApp(language: "en" | "ar") {
             access: next.access,
           }),
         });
-        if (!response.ok) throw new Error("Save failed");
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(
+            payload?.error || t("Could not save changes", "تعذر حفظ التغييرات"),
+          );
+        }
         setAdminUsers((items) =>
           items.map((item) => (item.id === user.id ? next : item)),
         );
-      } catch {
+      } catch (error) {
         toast.error(
-          t(
-            "Could not save changes. Try again.",
-            "تعذر حفظ التغييرات. حاول مرة أخرى.",
-          ),
+          error instanceof Error
+            ? error.message
+            : t(
+                "Could not save changes. Try again.",
+                "تعذر حفظ التغييرات. حاول مرة أخرى.",
+              ),
         );
       } finally {
         mutationLock.current = false;
@@ -686,7 +700,13 @@ export function createStudyApp(language: "en" | "ar") {
           body: form,
         });
         if (!response.ok) {
-          toast.error(t("Could not add content", "تعذر إضافة المحتوى"));
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          toast.error(
+            payload?.error ||
+              t("Could not add content", "تعذر إضافة المحتوى"),
+          );
           return;
         }
         const payload = (await response.json()) as { content: ContentItem };
@@ -1785,6 +1805,9 @@ export function createStudyApp(language: "en" | "ar") {
         access: "quizzes" as AccessKey,
       },
     ];
+    // Include the built-in demo materials so the quick counts match what
+    // students can actually open during the first-user test.
+    const availableContent = [...sampleContent, ...content];
     return (
       <>
         <div className="page-heading">
@@ -1823,7 +1846,7 @@ export function createStudyApp(language: "en" | "ar") {
                   <b>{item.label}</b>
                   <small>
                     {
-                      content.filter(
+                      availableContent.filter(
                         (entry) =>
                           (item.id === "recordings" &&
                             entry.kind === "audio") ||
