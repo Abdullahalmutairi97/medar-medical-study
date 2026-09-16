@@ -1573,11 +1573,11 @@ blockquote {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 340px;
   overflow: auto;
   padding: 4px 1px 12px;
 }
 .chat-message {
+  flex-shrink: 0;
   max-width: 88%;
   padding: 10px 12px;
   border-radius: 9px;
@@ -1727,14 +1727,16 @@ blockquote {
   background: #edf6ef;
 }
 .ai-sidebar .chat-messages {
-  flex: 1;
-  min-height: 160px;
-  max-height: 360px;
+  flex: 1 1 0;
+  min-height: 0;
   margin: 12px 0;
   overflow: auto;
 }
 .ai-sidebar .chat-form {
   margin-top: auto;
+}
+.ai-sidebar > :not(.chat-messages) {
+  flex-shrink: 0;
 }
 .chat-attachment-preview {
   display: flex;
@@ -1795,13 +1797,10 @@ blockquote {
     grid-template-columns: 1fr;
   }
   .ai-sidebar {
-    min-height: 360px;
+    height: max(480px, 75dvh);
   }
   .pdf-workspace-frame {
     height: 390px;
-  }
-  .ai-sidebar .chat-messages {
-    max-height: 220px;
   }
 }
 @media (max-width: 767px) {
@@ -1821,9 +1820,6 @@ blockquote {
   }
   .ai-sidebar {
     padding: 12px;
-  }
-  .ai-sidebar .chat-messages {
-    min-height: 140px;
   }
 }
 .pdf-image-frame {
@@ -2107,26 +2103,40 @@ blockquote {
   margin: 0 !important;
   border-radius: 0 !important;
   padding: 24px 32px !important;
-  overflow: auto !important;
+  overflow: hidden !important;
+  grid-template-rows: auto minmax(0, 1fr);
   background: #f7f9f6 !important;
 }
 .workspace-dialog .pdf-workspace {
-  min-height: calc(100dvh - 168px);
+  min-height: 0;
+}
+.workspace-dialog .pdf-viewer-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.workspace-dialog .pdf-toolbar {
+  flex-shrink: 0;
 }
 .workspace-dialog .pdf-workspace-frame,
 .workspace-dialog .pdf-image-frame {
-  height: calc(100dvh - 235px);
-  min-height: 460px;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
 }
 @media (max-width: 900px) {
   .workspace-dialog {
     padding: 21px 20px !important;
+    overflow: auto !important;
+    grid-template-rows: auto auto;
+    align-content: start;
   }
   .workspace-dialog .pdf-workspace {
     min-height: 0;
   }
   .workspace-dialog .pdf-workspace-frame,
   .workspace-dialog .pdf-image-frame {
+    flex: none;
     height: calc(100dvh - 270px);
     min-height: 390px;
   }
@@ -2565,14 +2575,17 @@ html[lang="en"] .breadcrumb > svg {
   overflow-wrap: anywhere;
 }
 .chat-message.user {
-  align-self: flex-start;
-}
-.chat-message.assistant {
   align-self: flex-end;
 }
+.chat-message.assistant {
+  align-self: flex-start;
+}
 .chat-messages {
-  /* Keep speaker placement consistent in both locales: user left, assistant right. */
+  /* Physical placement stays the same in both languages. */
   direction: ltr;
+}
+.chat-message p {
+  text-align: start;
 }
 .chat-message {
   direction: ltr;
