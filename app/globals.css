@@ -2556,6 +2556,24 @@ html[lang="en"] .breadcrumb > svg {
 .chat-message.assistant {
   align-self: flex-end;
 }
+.chat-messages {
+  /* Keep speaker placement consistent in both locales: user left, assistant right. */
+  direction: ltr;
+}
+.chat-message {
+  direction: ltr;
+}
+.language-ar .chat-message {
+  direction: rtl;
+}
+.ai-model-label {
+  display: block;
+  margin-top: 4px;
+  color: #6f8d7a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 .pdf-toolbar > span {
   min-width: 0;
   overflow-wrap: anywhere;

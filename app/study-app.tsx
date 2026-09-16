@@ -391,6 +391,7 @@ export function createStudyApp(language: "en" | "ar") {
     const [chatQuizChoice, setChatQuizChoice] = useState<number | null>(null);
     const [chatQuizScore, setChatQuizScore] = useState(0);
     const [chatQuestion, setChatQuestion] = useState("");
+    const [chatModel, setChatModel] = useState("deepseek-flash");
     const [chatAttachment, setChatAttachment] = useState<ChatAttachment | null>(
       null,
     );
@@ -787,6 +788,7 @@ export function createStudyApp(language: "en" | "ar") {
       setChatQuizChoice(null);
       setChatQuizScore(0);
       setChatQuestion("");
+      setChatModel("deepseek-flash");
       clearChatAttachment();
       setChatMessages([
         {
@@ -913,6 +915,7 @@ export function createStudyApp(language: "en" | "ar") {
         const payload = (await response.json().catch(() => null)) as {
           answer?: string;
           error?: string;
+          model?: string;
         } | null;
         if (!response.ok || !payload?.answer) {
           setChatMessages((messages) => [
@@ -929,6 +932,7 @@ export function createStudyApp(language: "en" | "ar") {
           ]);
           return;
         }
+        if (payload.model) setChatModel(payload.model);
         setChatMessages((messages) => [
           ...messages,
           { role: "assistant", text: payload.answer! },
@@ -1272,16 +1276,16 @@ export function createStudyApp(language: "en" | "ar") {
                       {workspaceItem.title}
                     </span>
                     <div className="pdf-toolbar-actions">
-                      <button
-                        type="button"
-                        className="secondary chat-toggle-button"
-                        onClick={() => setChatSidebarOpen((open) => !open)}
-                      >
-                        {chatSidebarOpen
-                          ? t("Hide assistant", "إخفاء المساعد")
-                          : t("Show assistant", "فتح المساعد")}
-                        <MessageSquare size={15} />
-                      </button>
+                      {!chatSidebarOpen && (
+                        <button
+                          type="button"
+                          className="secondary chat-toggle-button"
+                          onClick={() => setChatSidebarOpen(true)}
+                        >
+                          {t("Show assistant", "فتح المساعد")}
+                          <MessageSquare size={15} />
+                        </button>
+                      )}
                     </div>
                   </div>
                   {workspaceItem.fileUrl ? (
@@ -1325,6 +1329,9 @@ export function createStudyApp(language: "en" | "ar") {
                         <span>
                           {t("Ask about the slide", "اسأل عن محتوى الشريحة")}
                         </span>
+                        <small className="ai-model-label">
+                          {chatModel}
+                        </small>
                       </div>
                       <button
                         type="button"
