@@ -5,6 +5,7 @@ import {
   getIdentity,
   requireAdmin,
 } from "../../../_lib/access";
+import { isValidStudentId, normalizeStudentId } from "../../../_lib/student-id";
 
 export async function PATCH(
   request: Request,
@@ -18,6 +19,7 @@ export async function PATCH(
     requireAdmin(user);
     const { id } = await context.params;
     const payload = (await request.json()) as {
+      studentId?: string;
       displayName?: string;
       role?: string;
       status?: string;
@@ -32,9 +34,13 @@ export async function PATCH(
         { status: 400 },
       );
     }
+    const studentId = normalizeStudentId(payload.studentId);
+    if (!isValidStudentId(studentId))
+      return Response.json({ error: "A valid student ID is required" }, { status: 400 });
     const [saved] = await db
       .update(users)
       .set({
+        studentId,
         displayName: payload.displayName?.trim(),
         role: payload.role === "admin" ? "admin" : "student",
         status: payload.status === "active" ? "active" : "pending",

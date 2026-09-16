@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { sessions } from "../../../db/schema";
+import { generatedStudentIdForUser } from "./student-id";
 
 export const SESSION_COOKIE = "medar_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
@@ -53,7 +54,14 @@ export function sessionCookie(token: string, maxAge = SESSION_MAX_AGE) {
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
-export function publicUser(user: { id: number; email: string; displayName: string; role: string; status: string; accessJson: string }) {
+export function publicUser(user: {
+  id: number;
+  studentId: string | null;
+  displayName: string;
+  role: string;
+  status: string;
+  accessJson: string;
+}) {
   let access = { classes: false, recordings: false, homeworks: false, quizzes: false, anatomy: false };
   try {
     const parsed = JSON.parse(user.accessJson || "{}");
@@ -62,5 +70,12 @@ export function publicUser(user: { id: number; email: string; displayName: strin
       quizzes: Boolean(parsed.quizzes), anatomy: Boolean(parsed.anatomy),
     };
   } catch { /* use the safe default */ }
-  return { id: user.id, email: user.email, displayName: user.displayName, role: user.role, status: user.status, access };
+  return {
+    id: user.id,
+    studentId: user.studentId || generatedStudentIdForUser(user.id),
+    displayName: user.displayName,
+    role: user.role,
+    status: user.status,
+    access,
+  };
 }

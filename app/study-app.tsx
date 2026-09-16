@@ -67,7 +67,7 @@ type AccessKey = "classes" | "recordings" | "homeworks" | "quizzes" | "anatomy";
 type Access = Record<AccessKey, boolean>;
 type SessionUser = {
   id: number;
-  email: string;
+  studentId: string;
   displayName: string;
   role: string;
   status: string;
@@ -107,7 +107,7 @@ type NoteItem = {
 };
 type AdminUser = {
   id: number;
-  email: string;
+  studentId: string;
   displayName: string;
   role: string;
   status: string;
@@ -333,7 +333,7 @@ export function createStudyApp(language: "en" | "ar") {
     >("loading");
     const [authMode, setAuthMode] = useState<"login" | "signup">("login");
     const [authForm, setAuthForm] = useState({
-      email: "",
+      studentId: "",
       password: "",
       displayName: "",
     });
@@ -352,7 +352,7 @@ export function createStudyApp(language: "en" | "ar") {
     const [accountOpen, setAccountOpen] = useState(false);
     const [adminTab, setAdminTab] = useState<"users" | "content">("users");
     const [newUser, setNewUser] = useState({
-      email: "",
+      studentId: "",
       displayName: "",
       role: "student",
       access: { ...emptyAccess },
@@ -525,7 +525,7 @@ export function createStudyApp(language: "en" | "ar") {
         authMode === "login" ? "/api/auth/login" : "/api/auth/signup";
       const body =
         authMode === "login"
-          ? { email: authForm.email, password: authForm.password }
+          ? { studentId: authForm.studentId, password: authForm.password }
           : authForm;
       try {
         const response = await fetch(endpoint, {
@@ -549,7 +549,7 @@ export function createStudyApp(language: "en" | "ar") {
         }
         setSession(payload.user);
         setAuthState("ready");
-        setAuthForm({ email: "", password: "", displayName: "" });
+        setAuthForm({ studentId: "", password: "", displayName: "" });
         setView("home");
       } catch {
         setAuthError(
@@ -573,7 +573,7 @@ export function createStudyApp(language: "en" | "ar") {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: newUser.email,
+            studentId: newUser.studentId,
             displayName: newUser.displayName,
             status: "active",
             role: newUser.role,
@@ -591,7 +591,7 @@ export function createStudyApp(language: "en" | "ar") {
           saved,
         ]);
         setNewUser({
-          email: "",
+          studentId: "",
           displayName: "",
           role: "student",
           access: { ...emptyAccess },
@@ -621,6 +621,7 @@ export function createStudyApp(language: "en" | "ar") {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            studentId: next.studentId,
             displayName: next.displayName,
             role: next.role,
             status: next.status,
@@ -1534,7 +1535,9 @@ export function createStudyApp(language: "en" | "ar") {
             <DialogTitle>
               {t("Your Medar account", "حسابك في مَدار")}
             </DialogTitle>
-            <DialogDescription>{session?.email}</DialogDescription>
+            <DialogDescription>
+              {t("Student ID", "الرقم الجامعي")}: {session?.studentId}
+            </DialogDescription>
             <div className="account-summary">
               <span className="avatar large">
                 <UserRound size={22} />
@@ -1588,9 +1591,9 @@ export function createStudyApp(language: "en" | "ar") {
   }: {
     mode: "login" | "signup";
     setMode: (mode: "login" | "signup") => void;
-    form: { email: string; password: string; displayName: string };
+    form: { studentId: string; password: string; displayName: string };
     setForm: (value: {
-      email: string;
+      studentId: string;
       password: string;
       displayName: string;
     }) => void;
@@ -1658,16 +1661,17 @@ export function createStudyApp(language: "en" | "ar") {
               </label>
             )}
             <label>
-              {t("Email address", "البريد الإلكتروني")}
+              {t("Student ID", "الرقم الجامعي")}
               <input
                 required
-                type="email"
-                value={form.email}
+                type="text"
+                inputMode="text"
+                value={form.studentId}
                 onChange={(event) =>
-                  setForm({ ...form, email: event.target.value })
+                  setForm({ ...form, studentId: event.target.value })
                 }
-                placeholder="student@example.com"
-                autoComplete="email"
+                placeholder={t("e.g. 202612345", "مثلاً: 202612345")}
+                autoComplete="username"
               />
             </label>
             <label>
@@ -2259,13 +2263,13 @@ export function createStudyApp(language: "en" | "ar") {
     setAdminTab: (tab: "users" | "content") => void;
     users: AdminUser[];
     newUser: {
-      email: string;
+      studentId: string;
       displayName: string;
       role: string;
       access: Access;
     };
     setNewUser: (value: {
-      email: string;
+      studentId: string;
       displayName: string;
       role: string;
       access: Access;
@@ -2369,7 +2373,7 @@ export function createStudyApp(language: "en" | "ar") {
             <form className="admin-panel add-user-panel" onSubmit={addUser}>
               <div className="panel-heading">
                 <h2>{t("Add account", "إضافة حساب")}</h2>
-                <span>{t("By email", "بالبريد الإلكتروني")}</span>
+                <span>{t("By student ID", "بالرقم الجامعي")}</span>
               </div>
               <label>
                 {t("Display name", "اسم المستخدم")}
@@ -2382,15 +2386,15 @@ export function createStudyApp(language: "en" | "ar") {
                 />
               </label>
               <label>
-                {t("Email address", "البريد الإلكتروني")}
+                {t("Student ID", "الرقم الجامعي")}
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={newUser.email}
+                  value={newUser.studentId}
                   onChange={(event) =>
-                    setNewUser({ ...newUser, email: event.target.value })
+                    setNewUser({ ...newUser, studentId: event.target.value })
                   }
-                  placeholder="student@example.com"
+                  placeholder={t("e.g. 202612345", "مثلاً: 202612345")}
                 />
               </label>
               <label>
@@ -2448,7 +2452,7 @@ export function createStudyApp(language: "en" | "ar") {
                       <span>
                         <b>{user.displayName}</b>
                         <small>
-                          {user.email} ·{" "}
+                          {t("Student ID", "الرقم الجامعي")}: {user.studentId} ·{" "}
                           {user.role === "admin"
                             ? t("Admin", "مدير")
                             : user.status === "active"

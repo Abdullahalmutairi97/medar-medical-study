@@ -6,6 +6,12 @@ import {
   parseAccess,
   requireAdmin,
 } from "../../_lib/access";
+import {
+  generatedStudentIdForUser,
+  internalEmailForStudentId,
+  isValidStudentId,
+  normalizeStudentId,
+} from "../../_lib/student-id";
 
 export async function GET() {
   const identity = await getIdentity();
@@ -21,7 +27,7 @@ export async function GET() {
     return Response.json({
       users: rows.map((item) => ({
         id: item.id,
-        email: item.email,
+        studentId: item.studentId || generatedStudentIdForUser(item.id),
         displayName: item.displayName,
         role: item.role,
         status: item.status,
@@ -50,15 +56,15 @@ export async function POST(request: Request) {
     const { db, user } = await ensureCurrentUser(identity);
     requireAdmin(user);
     const payload = (await request.json()) as {
-      email?: string;
+      studentId?: string;
       displayName?: string;
       role?: string;
       status?: string;
       access?: Record<string, boolean>;
     };
-    const email = payload.email?.trim().toLowerCase();
-    if (!email || !email.includes("@"))
-      return Response.json({ error: "Email is required" }, { status: 400 });
+    const studentId = normalizeStudentId(payload.studentId);
+    if (!isValidStudentId(studentId))
+      return Response.json({ error: "A valid student ID is required" }, { status: 400 });
     const accessJson = JSON.stringify({
       classes: Boolean(payload.access?.classes),
       recordings: Boolean(payload.access?.recordings),
@@ -69,7 +75,7 @@ export async function POST(request: Request) {
     const [existing] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email))
+      .where(eq(users.studentId, studentId))
       .limit(1);
     if (
       existing?.id === user.id &&
@@ -84,7 +90,8 @@ export async function POST(request: Request) {
       ? await db
           .update(users)
           .set({
-            displayName: payload.displayName?.trim() || email,
+            studentId,
+            displayName: payload.displayName?.trim() || studentId,
             role: payload.role === "admin" ? "admin" : "student",
             status: payload.status === "active" ? "active" : "pending",
             accessJson,
@@ -94,8 +101,9 @@ export async function POST(request: Request) {
       : await db
           .insert(users)
           .values({
-            email,
-            displayName: payload.displayName?.trim() || email,
+            studentId,
+            email: internalEmailForStudentId(studentId),
+            displayName: payload.displayName?.trim() || studentId,
             role: payload.role === "admin" ? "admin" : "student",
             status: payload.status === "active" ? "active" : "pending",
             accessJson,
@@ -105,7 +113,7 @@ export async function POST(request: Request) {
       {
         user: {
           id: saved.id,
-          email: saved.email,
+          studentId: saved.studentId || generatedStudentIdForUser(saved.id),
           displayName: saved.displayName,
           role: saved.role,
           status: saved.status,

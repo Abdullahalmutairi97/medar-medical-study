@@ -7,8 +7,11 @@ import {
   publicUser,
   sessionCookie,
 } from "../../_lib/auth";
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  internalEmailForStudentId,
+  isValidStudentId,
+  normalizeStudentId,
+} from "../../_lib/student-id";
 const fullAccess = {
   classes: true,
   recordings: true,
@@ -20,18 +23,16 @@ const fullAccess = {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
-      email?: string;
+      studentId?: string;
       password?: string;
       displayName?: string;
     };
-    const email = String(body.email || "")
-      .trim()
-      .toLowerCase();
+    const studentId = normalizeStudentId(body.studentId);
     const password = String(body.password || "");
     const displayName = String(body.displayName || "").trim();
-    if (!emailPattern.test(email))
+    if (!isValidStudentId(studentId))
       return Response.json(
-        { error: "Enter a valid email address." },
+        { error: "Enter a valid student ID (2-40 letters, numbers, - or _)." },
         { status: 400 },
       );
     if (password.length < 8)
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
     let [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email))
+      .where(eq(users.studentId, studentId))
       .limit(1);
     if (user?.passwordHash || user?.authUserId)
       return Response.json(
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
           passwordHash: passwordData.hash,
           passwordSalt: passwordData.salt,
           authUserId: user.authUserId || `local:${crypto.randomUUID()}`,
+          studentId,
           displayName,
         })
         .where(eq(users.id, user.id))
@@ -78,7 +80,8 @@ export async function POST(request: Request) {
         .insert(users)
         .values({
           authUserId: `local:${crypto.randomUUID()}`,
-          email,
+          studentId,
+          email: internalEmailForStudentId(studentId),
           displayName,
           passwordHash: passwordData.hash,
           passwordSalt: passwordData.salt,

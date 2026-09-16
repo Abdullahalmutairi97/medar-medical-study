@@ -1,4 +1,5 @@
-import { getIdentity, ensureCurrentUser, parseAccess } from "../_lib/access";
+import { getIdentity, ensureCurrentUser } from "../_lib/access";
+import { publicUser } from "../_lib/auth";
 
 export async function GET() {
   const identity = await getIdentity();
@@ -6,6 +7,6 @@ export async function GET() {
   const { user } = await ensureCurrentUser(identity);
   return Response.json({
     authenticated: true,
-    user: { id: user.id, email: user.email, displayName: user.displayName, role: user.role, status: user.status, access: parseAccess(user.accessJson) },
+    user: publicUser(user),
   });
 }

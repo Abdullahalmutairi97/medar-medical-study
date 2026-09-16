@@ -6,6 +6,7 @@ export const users = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     authUserId: text("auth_user_id"),
+    studentId: text("student_id"),
     email: text("email").notNull(),
     passwordHash: text("password_hash"),
     passwordSalt: text("password_salt"),
@@ -17,6 +18,7 @@ export const users = sqliteTable(
   },
   (table) => ({
     emailIdx: uniqueIndex("users_email_idx").on(table.email),
+    studentIdIdx: uniqueIndex("users_student_id_idx").on(table.studentId),
     authUserIdx: uniqueIndex("users_auth_user_id_idx").on(table.authUserId),
   })
 );

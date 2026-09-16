@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getDb } from "../../../db";
 import { sessions, users } from "../../../db/schema";
 import { readCookie, SESSION_COOKIE } from "./auth";
+import { generatedStudentIdForIdentity } from "./student-id";
 
 export type Access = {
   classes: boolean;
@@ -74,6 +75,13 @@ export async function ensureCurrentUser(identity: Identity) {
     .from(users)
     .where(eq(users.authUserId, identity.authUserId))
     .limit(1);
+  if (user && !user.studentId) {
+    [user] = await db
+      .update(users)
+      .set({ studentId: generatedStudentIdForIdentity(identity.authUserId) })
+      .where(eq(users.id, user.id))
+      .returning();
+  }
   if (!user) {
     [user] = await db
       .select()
@@ -85,6 +93,8 @@ export async function ensureCurrentUser(identity: Identity) {
         .update(users)
         .set({
           authUserId: identity.authUserId,
+          studentId:
+            user.studentId || generatedStudentIdForIdentity(identity.authUserId),
           displayName: identity.displayName,
         })
         .where(eq(users.id, user.id))
@@ -101,6 +111,7 @@ export async function ensureCurrentUser(identity: Identity) {
       .insert(users)
       .values({
         authUserId: identity.authUserId,
+        studentId: generatedStudentIdForIdentity(identity.authUserId),
         email: identity.email,
         displayName: identity.displayName,
         role: isFirstUser ? "admin" : "student",
