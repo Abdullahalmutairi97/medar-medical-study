@@ -7,6 +7,13 @@ const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
 
 const { d1, r2 } = hostingConfig;
+const d1DatabaseId =
+  process.env.MEDAR_D1_DATABASE_ID ?? SITE_CREATOR_PLACEHOLDER_DATABASE_ID;
+const r2BucketName = process.env.MEDAR_R2_BUCKET_NAME ?? "site-creator-r2";
+const useProjectBindings = Boolean(
+  process.env.MEDAR_D1_DATABASE_ID ||
+    process.env.MEDAR_R2_BUCKET_NAME !== undefined,
+);
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
@@ -14,20 +21,20 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const localBindingConfig = {
   main: "vinext/server/fetch-handler",
   compatibility_flags: ["nodejs_compat"],
-  d1_databases: d1
+  d1_databases: !useProjectBindings && d1
     ? [
         {
           binding: d1,
           database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_id: d1DatabaseId,
         },
       ]
     : [],
-  r2_buckets: r2
+  r2_buckets: !useProjectBindings && r2 && r2BucketName
     ? [
         {
           binding: r2,
-          bucket_name: "site-creator-r2",
+          bucket_name: r2BucketName,
         },
       ]
     : [],

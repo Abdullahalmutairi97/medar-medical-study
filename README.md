@@ -1,17 +1,44 @@
-# vinext-starter
+# Medar medical study
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+Medar is a bilingual medical study workspace running on [vinext](https://github.com/cloudflare/vinext) and Cloudflare Workers. It includes local accounts, admin-controlled access, slides, notes, recordings, homework, quizzes, and an AI study assistant.
 
 ## Prerequisites
 
 - Node.js `>=22.13.0`
 - Windows, macOS, or Linux; Git is required only for publishing, and Bash is not required for initialization or the project commands
 
-## Sites Lifecycle
+## Cloudflare deployment
 
-The bundled Sites initializer copies this starter into the project and runs its locked dependency install before returning the checkout. Edit the source under `app/`, use `npm run dev` for the Codex local preview, and run the project validation before hosting. The remote Sites builder also runs `npm run build` against the pushed commit. Do not rerun the dependency install unless dependencies are absent or the lockfile changed.
+The repository includes `wrangler.jsonc` for the production Worker and D1 database. Cloudflare authentication is required before running deployment commands:
 
-This starter does not use `wrangler.jsonc`.
+```sh
+npx wrangler login
+```
+
+Apply the database migrations with:
+
+```sh
+npm exec wrangler d1 migrations apply medar-medical-study-db --remote --config wrangler.jsonc
+```
+
+R2 must be enabled in the Cloudflare dashboard before creating the `medar-medical-study-files` bucket. Once the bucket exists, add its binding to `wrangler.jsonc`, build with the real binding IDs, and deploy the generated Worker config:
+
+```sh
+MEDAR_D1_DATABASE_ID=<your-d1-id> MEDAR_R2_BUCKET_NAME=medar-medical-study-files npm run build
+npm exec wrangler deploy --config dist/server/wrangler.json
+```
+
+Store the DeepSeek key as a Worker secret; never commit it:
+
+```sh
+npm exec wrangler secret put DEEPSEEK_API_KEY --name medar-medical-study
+```
+
+The live app can continue to use the Sites deployment while this standalone Worker is being verified.
+
+## Local development
+
+Edit source under `app/`, use `npm run dev` for the local preview, and run the project validation before hosting. Do not rerun the dependency install unless dependencies are absent or the lockfile changed.
 
 `install:ci` runs `npm ci` once against this checkout's bundled lockfile, explicitly targeting the project and disabling parent-workspace discovery. It includes dev and optional dependencies required for builds and previews even when production/omit settings would exclude them. It defaults Sharp to prebuilt binaries unless the caller explicitly configures Sharp or a source build. It uses `--prefer-offline --no-audit --no-fund`, reuses the configured npm cache, and leaves network concurrency, retries, timeouts, and lifecycle-script policy to npm's configuration. Retain the installer session until it finishes; do not overlap installers for the same checkout.
 
