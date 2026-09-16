@@ -12,13 +12,13 @@ export async function POST(request: Request) {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const displayName = String(body.displayName || "").trim();
-    if (!emailPattern.test(email)) return Response.json({ error: "أدخل بريداً إلكترونياً صحيحاً." }, { status: 400 });
-    if (password.length < 8) return Response.json({ error: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." }, { status: 400 });
-    if (displayName.length < 2 || displayName.length > 80) return Response.json({ error: "أدخل اسمك (حرفان على الأقل)." }, { status: 400 });
+    if (!emailPattern.test(email)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    if (password.length < 8) return Response.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+    if (displayName.length < 2 || displayName.length > 80) return Response.json({ error: "Enter your name (at least two characters)." }, { status: 400 });
 
     const db = getDb();
     let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-    if (user?.passwordHash) return Response.json({ error: "هذا الحساب موجود بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد." }, { status: 409 });
+    if (user?.passwordHash) return Response.json({ error: "This account already exists. Sign in instead." }, { status: 409 });
     const passwordData = await hashPassword(password);
 
     if (user) {
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     console.error("signup failed", error);
-    return Response.json({ error: "تعذر إنشاء الحساب الآن. حاول مرة أخرى." }, { status: 500 });
+    return Response.json({ error: "Could not create the account right now. Try again." }, { status: 500 });
   }
 }
 

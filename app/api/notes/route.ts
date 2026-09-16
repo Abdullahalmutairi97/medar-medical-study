@@ -36,7 +36,7 @@ export async function GET() {
       createdAt: notes.createdAt,
       authorName: users.displayName,
     }).from(notes).leftJoin(users, eq(notes.createdBy, users.id)).orderBy(desc(notes.createdAt), desc(notes.id));
-    return Response.json({ notes: rows.map((note) => ({ ...note, authorName: note.authorName || "طالب الطب", fileUrl: fileUrl(note.id, note.fileKey) })) });
+    return Response.json({ notes: rows.map((note) => ({ ...note, authorName: note.authorName || "Medical student", fileUrl: fileUrl(note.id, note.fileKey) })) });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Notes unavailable" }, { status: 500 });
   }
