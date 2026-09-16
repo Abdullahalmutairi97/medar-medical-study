@@ -189,3 +189,16 @@
 .language-en .chat-quiz-option,.language-en .quiz-option{text-align:left}
 .language-en .quiz-answer-row>span{margin-left:0;margin-right:auto}
 .language-chip{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid #dce8df;border-radius:999px;background:#f5faf6;color:#4d8062;font-size:11px;font-weight:700}
+
+/* Language switcher and Arabic mode. */
+.language-switch{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:5px 10px;border:1px solid #dce8df;border-radius:7px;background:#f5faf6;color:#3f7657;font-size:11px;font-weight:700;cursor:pointer}
+.language-switch:hover{background:#e8f4eb}
+.auth-language-switch{display:flex;margin:0 0 15px auto}
+.language-ar{direction:rtl}
+.language-ar .med-sidebar{border-left:1px solid #e4eae6;border-right:0}
+.language-ar .pdf-workspace,.language-ar .pdf-viewer-panel,.language-ar .ai-sidebar{direction:rtl}
+.language-ar .chat-message{text-align:right}
+.language-ar .chat-message.user{border-top-left-radius:3px;border-top-right-radius:9px}
+.language-ar .chat-message.assistant{border-top-right-radius:3px;border-top-left-radius:9px}
+.language-ar .chat-form input{text-align:right}
+.language-ar .chat-quiz-option,.language-ar .quiz-option{text-align:right}
