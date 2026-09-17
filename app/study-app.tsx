@@ -62,6 +62,7 @@ import {
   type QuizDraft,
 } from "@/lib/study-rules";
 import { switchLanguage } from "./language";
+import { PdfViewer } from "./pdf-viewer";
 
 type AccessKey = "classes" | "recordings" | "homeworks" | "quizzes" | "anatomy";
 type Access = Record<AccessKey, boolean>;
@@ -397,6 +398,7 @@ export function createStudyApp(language: "en" | "ar") {
     );
     const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
     const [chatBusy, setChatBusy] = useState(false);
+    const [slideText, setSlideText] = useState("");
     const mutationLock = useRef(false);
     const [saving, setSaving] = useState(false);
 
@@ -819,20 +821,33 @@ export function createStudyApp(language: "en" | "ar") {
       ]);
     }
     function openChat(item: ContentItem) {
+      setSlideText("");
       setWorkspaceItem(item);
       setChatSidebarOpen(true);
       resetChat();
     }
-    function startChatQuiz(item: ContentItem) {
-      const nextQuiz = parseQuiz(item);
+    async function startChatQuiz(item: ContentItem) {
+      if (chatBusy) return;
+      let nextQuiz = parseQuiz(item);
       if (!nextQuiz.questions.length) {
-        toast.error(
-          t(
-            "No quiz is attached to this material yet",
-            "لم تتم إضافة اختبار لهذه المادة بعد",
-          ),
-        );
-        return;
+        if (!slideText.trim() || slideText.trim().match(/^Page \d+:$/)) {
+          toast.error(t("Wait for the page to load. Scanned pages need a text version to generate a quiz.", "انتظر تحميل الصفحة. الصفحات المصورة تحتاج نسخة نصية لإنشاء الاختبار."));
+          return;
+        }
+        setChatBusy(true);
+        try {
+          const form = new FormData();
+          form.set("workspace", slideText);
+          form.set("question", `Generate 3 MCQs in ${language === "ar" ? "Arabic" : "English"} from the supplied page only. Return only JSON, no markdown: {"type":"mcq","questions":[{"question":"...","options":["...","...","..."],"correct":0,"explanation":"..."}]}. correct is a zero-based index.`);
+          const response = await fetch("/api/ai/chat", { method: "POST", body: form });
+          const payload = await response.json() as { answer?: string };
+          if (!response.ok) throw new Error();
+          nextQuiz = readQuiz(String(payload.answer || "").replace(/^```(?:json)?\s*|\s*```$/g, ""), [t("True", "صح"), t("False", "خطأ")]);
+          if (!nextQuiz.questions.length) throw new Error();
+        } catch {
+          toast.error(t("Could not generate the quiz. Please try again.", "تعذر إنشاء الاختبار. حاول مرة أخرى."));
+          return;
+        } finally { setChatBusy(false); }
       }
       setChatQuiz(nextQuiz);
       setChatQuizStep(0);
@@ -919,6 +934,7 @@ export function createStudyApp(language: "en" | "ar") {
         JSON.stringify({
           title: workspaceItem?.title || "",
           description: workspaceItem?.description || "",
+          currentPageText: slideText,
         }),
       );
       if (attachment) form.set("attachment", attachment.file, attachment.name);
@@ -1312,23 +1328,7 @@ export function createStudyApp(language: "en" | "ar") {
                     </div>
                   </div>
                   {workspaceItem.fileUrl ? (
-                    workspaceItem.id < 0 ? (
-                      <div className="pdf-image-frame">
-                        <img
-                          src="/demo-cardiac-cycle.png"
-                          alt={t(
-                            "Free slide preview",
-                            "معاينة الشريحة المجانية",
-                          )}
-                        />
-                      </div>
-                    ) : (
-                      <iframe
-                        title={workspaceItem.title}
-                        src={workspaceItem.fileUrl}
-                        className="pdf-frame pdf-workspace-frame"
-                      />
-                    )
+                    <PdfViewer key={workspaceItem.id} url={workspaceItem.fileUrl} language={language} onText={setSlideText} />
                   ) : (
                     <div className="empty pdf-empty">
                       <FileText size={28} />
