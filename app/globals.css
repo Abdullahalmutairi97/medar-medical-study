@@ -2151,7 +2151,8 @@ blockquote {
 .app-shell, .content, .anatomy-card, .ai-sidebar { min-width: 0; }
 .ai-sidebar-header { flex-wrap: wrap; }
 @media (max-width: 900px) {
-  .workspace-dialog .pdf-workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace-dialog .pdf-workspace { display: flex; flex-direction: column; gap: 16px; }
+  .workspace-dialog .pdf-viewer-panel, .workspace-dialog .ai-sidebar { flex-shrink: 0; }
   .touch-pdf { flex: none; height: 65dvh; min-height: 340px; }
   .ai-sidebar { height: 65dvh; min-height: 400px; }
   .anatomy-frame { min-width: 900px; }
