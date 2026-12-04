@@ -1345,6 +1345,33 @@ blockquote {
   justify-content: center;
   margin-top: 2px;
 }
+.auth-demo {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #cfe0d7;
+}
+.auth-demo button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #176650;
+  border-radius: 8px;
+  background: #eaf5ef;
+  color: #176650;
+  font-weight: 700;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.auth-demo button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.auth-demo p {
+  margin: 6px 0 0 !important;
+  font-size: 11px !important;
+  color: #8a9a90 !important;
+  text-align: center;
+}
 .auth-switch {
   display: flex;
   align-items: center;

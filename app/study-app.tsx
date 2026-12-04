@@ -340,6 +340,7 @@ export function createStudyApp(language: "en" | "ar") {
     });
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState("");
+    const [demoEnabled, setDemoEnabled] = useState(false);
     const [content, setContent] = useState<ContentItem[]>([]);
     const [notes, setNotes] = useState<NoteItem[]>([]);
     const [noteForm, setNoteForm] = useState({
@@ -416,6 +417,14 @@ export function createStudyApp(language: "en" | "ar") {
         .catch(() => {
           if (alive) setAuthState("signed-out");
         });
+      fetch("/api/auth/demo")
+        .then((response) =>
+          response.ok ? (response.json() as Promise<{ enabled?: boolean }>) : null,
+        )
+        .then((payload) => {
+          if (alive && payload?.enabled) setDemoEnabled(true);
+        })
+        .catch(() => {});
       return () => {
         alive = false;
       };
@@ -553,6 +562,37 @@ export function createStudyApp(language: "en" | "ar") {
         setSession(payload.user);
         setAuthState("ready");
         setAuthForm({ studentId: "", password: "", displayName: "" });
+        setView("home");
+      } catch {
+        setAuthError(
+          t(
+            "Could not connect to the server. Check your connection and try again.",
+            "تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.",
+          ),
+        );
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function startDemo() {
+      setAuthBusy(true);
+      setAuthError("");
+      try {
+        const response = await fetch("/api/auth/demo", { method: "POST" });
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+          user?: SessionUser;
+        } | null;
+        if (!response.ok || !payload?.user) {
+          setAuthError(
+            payload?.error ||
+              t("Could not open the demo. Try again.", "تعذر فتح العرض التجريبي. حاول مرة أخرى."),
+          );
+          return;
+        }
+        setSession(payload.user);
+        setAuthState("ready");
         setView("home");
       } catch {
         setAuthError(
@@ -1012,6 +1052,7 @@ export function createStudyApp(language: "en" | "ar") {
           onSubmit={submitAuth}
           busy={authBusy}
           error={authError}
+          onDemo={demoEnabled ? startDemo : undefined}
         />
       );
 
@@ -1627,6 +1668,7 @@ export function createStudyApp(language: "en" | "ar") {
     onSubmit,
     busy,
     error,
+    onDemo,
   }: {
     mode: "login" | "signup";
     setMode: (mode: "login" | "signup") => void;
@@ -1639,6 +1681,7 @@ export function createStudyApp(language: "en" | "ar") {
     onSubmit: (event: FormEvent) => void;
     busy: boolean;
     error: string;
+    onDemo?: () => void;
   }) {
     const isLogin = mode === "login";
     return (
@@ -1746,6 +1789,24 @@ export function createStudyApp(language: "en" | "ar") {
               <ArrowLeft size={16} />
             </button>
           </form>
+          {onDemo && (
+            <div className="auth-demo">
+              <button
+                type="button"
+                className="auth-submit"
+                onClick={onDemo}
+                disabled={busy}
+              >
+                {t("Try the demo, no account needed", "جرّب العرض التجريبي بدون حساب")}
+              </button>
+              <p>
+                {t(
+                  "Opens a sample student account with demo lectures and quizzes.",
+                  "يفتح حساب طالب تجريبي بمحاضرات واختبارات نموذجية.",
+                )}
+              </p>
+            </div>
+          )}
           <p className="auth-switch">
             {isLogin
               ? t("No account yet?", "ليس لديك حساب؟")
